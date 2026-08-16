@@ -96,7 +96,7 @@ has script_sh => (
     default => sub { find_program('script.sh') }
 );
 has query_py => (
-    default => sub { find_program('elixir', 'query.py') }
+    default => sub { find_program('utils', 'query.py') }
 );
 has update_py => (
     default => sub { find_program('update.py') }
