@@ -16,5 +16,11 @@ list_tags_h()
 {
     echo "$tags" |
     tac |
+    grep '^asahi' |
+    sed -r 's/^asahi-([0-9]*)\.([0-9]*)(.*)$/asahi-\1 asahi-\1.\2 asahi-\1.\2\3/'
+
+    echo "$tags" |
+    tac |
+    grep -v '^asahi' |
     sed -r 's/^(pre|lia64-|)(v?)([0-9]*)\.([0-9]*)(.*)$/v\3 v\3.\4 \1\2\3.\4\5/'
 }
