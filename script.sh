@@ -71,7 +71,7 @@ get_latest_tags()
 get_type()
 {
     v=`echo $opt1 | version_rev`
-    git cat-file -t "$v:`denormalize $opt2`" 2>/dev/null
+    git cat-file -t "$v:$opt2" 2>/dev/null
 }
 
 get_blob()
@@ -82,13 +82,13 @@ get_blob()
 get_file()
 {
     v=`echo $opt1 | version_rev`
-    git cat-file blob "$v:`denormalize $opt2`" 2>/dev/null
+    git cat-file blob "$v:$opt2" 2>/dev/null
 }
 
 get_dir()
 {
         v=`echo $opt1 | version_rev`
-        git ls-tree -l "$v:`denormalize $opt2`" 2>/dev/null |
+        git ls-tree -l "$v:$opt2" 2>/dev/null |
         awk '{print $2" "$5" "$4" "$1}' |
         grep -v ' \.' |
         sort -t ' ' -k 1,1r -k 2,2
@@ -100,7 +100,7 @@ tokenize_file()
         ref=$opt2
     else
         v=`echo $opt1 | version_rev`
-        ref="$v:`denormalize $opt2`"
+        ref="$v:$opt2"
     fi
 
     if [ $opt3 = "D" ]; then #Don't cut around '-' in devicetrees
@@ -230,11 +230,6 @@ opt1=$2
 opt2=$3
 opt3=$4
 shift
-
-denormalize()
-{
-    echo $1 | cut -c 2-
-}
 
 case $cmd in
     list-tags)

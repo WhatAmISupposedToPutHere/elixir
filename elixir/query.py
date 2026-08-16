@@ -113,7 +113,7 @@ class Query:
             assert family in lib.CACHED_DEFINITIONS_FAMILIES, f"family {family} must have its definitions cached"
 
             buffer = BytesIO()
-            tokens = self.scriptLines('tokenize-file', version, path, family)
+            tokens = self.scriptLines('tokenize-file', version, path[1:], family)
             even = True
 
             prefix = b''
@@ -130,12 +130,12 @@ class Query:
                 buffer.write(tok)
             return decode(buffer.getvalue())
         else:
-            return decode(self.script('get-file', version, path))
+            return decode(self.script('get-file', version, path[1:]))
 
     # Returns the contents (trees or blobs) of the specified directory
     # Example: v3.1-rc10 /arch
     def get_dir_contents(self, version, path):
-        entries_str =  decode(self.script('get-dir', version, path))
+        entries_str =  decode(self.script('get-dir', version, path[1:]))
         return entries_str.split("\n")[:-1]
 
     # Returns indexed versions, as a tree of OrderedDict.
@@ -173,7 +173,7 @@ class Query:
     # > ./query.py type v3.1-rc10 /arch
     # tree
     def get_file_type(self, version, path):
-        return decode(self.script('get-type', version, path)).strip()
+        return decode(self.script('get-type', version, path[1:])).strip()
 
     # Returns identifier search results
     def search_ident(self, version, ident, family):
@@ -199,7 +199,7 @@ class Query:
         return sorted_tags[-1].decode()
 
     def get_file_raw(self, version, path):
-        return decode(self.script('get-file', version, path))
+        return decode(self.script('get-file', version, path[1:]))
 
     def get_idents_comps(self, version, ident):
 
