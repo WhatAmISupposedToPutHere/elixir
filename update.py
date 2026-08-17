@@ -246,13 +246,11 @@ class UpdateDefs(Thread):
             family = lib.getFileFamily(filename)
             if family in [None, 'M']: continue
 
-            lines = scriptLines('parse-defs', hash, filename, family)
+            lines = lib.parseFileDefs(git_repo, hash, filename, family)
 
             with defs_lock:
-                for l in lines:
-                    ident, type, line = l.split(b' ')
+                for (ident, type, line) in lines:
                     type = type.decode()
-                    line = int(line.decode())
 
                     defs_idxes[idx*idx_key_mod + line] = ident
 

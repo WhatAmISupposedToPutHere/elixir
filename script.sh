@@ -109,62 +109,6 @@ list_blobs()
     sed -r "s/^\S* blob (\S*)\t(([^/]*\/)*(.*))$/$format/; /^\S* commit .*$/d"
 }
 
-parse_defs()
-{
-    case $opt3 in
-    "C")
-        parse_defs_C
-        ;;
-    "K")
-        parse_defs_K
-        ;;
-    "D")
-        parse_defs_D
-        ;;
-    esac
-}
-
-parse_defs_C()
-{
-    tmp=`mktemp -d`
-    full_path=$tmp/$opt2
-    git cat-file blob "$opt1" > "$full_path"
-
-    # Use ctags to parse most of the defs
-    ctags -x --kinds-c=+p+x --extras='-{anonymous}' "$full_path" |
-    grep -avE -e "^operator " -e "^CONFIG_" |
-    awk '{print $1" "$2" "$3}'
-
-    # Parse function macros, e.g., in .S files
-    perl -ne '/^\s*ENTRY\((\w+)\)/ and print "$1 function $.\n"' "$full_path"
-    perl -ne '/^SYSCALL_DEFINE[0-9]\(\s*(\w+)\W/ and print "sys_$1 function $.\n"' "$full_path"
-
-    rm "$full_path"
-    rmdir $tmp
-}
-
-parse_defs_K()
-{
-    tmp=`mktemp -d`
-    full_path=$tmp/$opt2
-    git cat-file blob "$opt1" > "$full_path"
-    ctags -x --language-force=kconfig --kinds-kconfig=c --extras-kconfig=-{configPrefixed} "$full_path" |
-    awk '{print "CONFIG_"$1" "$2" "$3}'
-    rm "$full_path"
-    rmdir $tmp
-}
-
-parse_defs_D()
-{
-    tmp=`mktemp -d`
-    full_path=$tmp/$opt2
-    git cat-file blob "$opt1" > "$full_path"
-    ctags -x --language-force=dts "$full_path" |
-    awk '{print $1" "$2" "$3}'
-    rm "$full_path"
-    rmdir $tmp
-}
-
 parse_docs()
 {
     tmpfile=`mktemp`
@@ -226,10 +170,6 @@ case $cmd in
 
     list-blobs)
         list_blobs
-        ;;
-
-    parse-defs)
-        parse_defs
         ;;
 
     parse-docs)

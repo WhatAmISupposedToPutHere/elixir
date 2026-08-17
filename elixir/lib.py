@@ -22,6 +22,7 @@ import sys
 import re
 import logging
 import subprocess, os
+from tempfile import NamedTemporaryFile
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,61 @@ def tokenizeFile(ver, file, family, env=None):
     for k in r.findall(data):
         yield k[0]
         yield k[3]
+
+regex_entry = re.compile(rb'''^\s*ENTRY\((\w+)\)''')
+regex_syscall = re.compile(rb'''^SYSCALL_DEFINE[0-9]\(\s*(\w+)\W''')
+
+def parseFileDefsD(tmp):
+    proc = subprocess.run(('ctags', '-x', '--language-force=dts', tmp.name), stdout=subprocess.PIPE)
+    lines = proc.stdout.split(b'\n')
+    del lines[-1]
+    ret = [None] * len(lines)
+    for i in range(len(lines)):
+        fields = lines[i].split()
+        ret[i] = (fields[0], fields[1], int(fields[2].decode()))
+    return ret
+
+def parseFileDefsK(tmp):
+    proc = subprocess.run(('ctags', '-x', '--language-force=kconfig', '--kinds-kconfig=c', '--extras-kconfig=-{configPrefixed}', tmp.name), stdout=subprocess.PIPE)
+    lines = proc.stdout.split(b'\n')
+    del lines[-1]
+    ret = [None] * len(lines)
+    for i in range(len(lines)):
+        fields = lines[i].split()
+        ret[i] = (b'CONFIG_' + fields[0], fields[1], int(fields[2].decode()))
+    return ret
+
+def parseFileDefsC(data, tmp):
+    proc = subprocess.run(('ctags', '-x', '--kinds-c=+p+x', '--extras=-{anonymous}', tmp.name), stdout=subprocess.PIPE)
+    lines = proc.stdout.split(b'\n')
+    del lines[-1]
+    ret = []
+    for l in lines:
+        if l.startswith(b'operator ') or l.startswith(b'CONFIG_'):
+            continue
+        fields = l.split()
+        ret.append((fields[0], fields[1], int(fields[2].decode())))
+    lines = data.split(b'\n')
+    for (i, s) in enumerate(lines):
+        e = regex_entry.findall(s)
+        if e:
+            ret.append((e[0], b'function', i + 1))
+        e = regex_syscall.findall(s)
+        if e:
+            ret.append((b'sys_' + e[0], b'function', i + 1))
+    return ret
+
+def parseFileDefs(git_repo, hash, name, family):
+    data = getBlobContents(git_repo, hash)
+    with NamedTemporaryFile(suffix=name) as tmp:
+        tmp.write(data)
+        tmp.flush()
+        if family == 'D':
+            return parseFileDefsD(tmp)
+        elif family == 'K':
+            return parseFileDefsK(tmp)
+        elif family == 'C':
+            return parseFileDefsC(data, tmp)
 
 def unescape(bstr):
     subs = (
