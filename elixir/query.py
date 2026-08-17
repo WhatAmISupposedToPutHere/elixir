@@ -18,7 +18,7 @@
 #  You should have received a copy of the GNU Affero General Public License
 #  along with Elixir.  If not, see <http://www.gnu.org/licenses/>.
 
-from .lib import script, scriptLines, decode
+from .lib import script, scriptLines, decode, tokenizeFile
 from . import lib
 from . import data
 import os
@@ -113,7 +113,7 @@ class Query:
             assert family in lib.CACHED_DEFINITIONS_FAMILIES, f"family {family} must have its definitions cached"
 
             buffer = BytesIO()
-            tokens = self.scriptLines('tokenize-file', version, path[1:], family)
+            tokens = tokenizeFile(version, path[1:], family, env=self.getEnv())
             even = True
 
             prefix = b''
