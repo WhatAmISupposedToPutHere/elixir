@@ -50,10 +50,13 @@ def scriptLines(*args, env=None):
 tokenize_regex_D = re.compile(rb'''((/\*.*?\*/|//.*?\001|[^']"(\\.|.)*?"|# *include *<.*?>|[^\w-])+)([\w-]+)?''')
 tokenize_regex = re.compile(rb'''((/\*.*?\*/|//.*?\001|[^']"(\\.|.)*?"|# *include *<.*?>|\W)+)(\w+)?''')
 
-def tokenizeBlob(hash, family):
-    p = subprocess.run(('git', 'cat-file', 'blob', hash), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=os.environ['LXR_REPO_DIR'])
+def getBlobContents(git_repo, hash):
+    return git_repo[hash.decode()].data
+
+def tokenizeBlob(git_repo, hash, family):
+    data = getBlobContents(git_repo, hash).replace(b'\n', b'\001')
     r = tokenize_regex_D if family == 'D' else tokenize_regex
-    for k in r.findall(p.stdout.replace(b'\n', b'\001')):
+    for k in r.findall(data):
         yield k[0]
         yield k[3]
 

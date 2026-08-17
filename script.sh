@@ -74,11 +74,6 @@ get_type()
     git cat-file -t "$v:$opt2" 2>/dev/null
 }
 
-get_blob()
-{
-    git cat-file blob $opt1
-}
-
 get_file()
 {
     v=`echo $opt1 | version_rev`
@@ -112,14 +107,6 @@ list_blobs()
 
     git ls-tree -r "$v" |
     sed -r "s/^\S* blob (\S*)\t(([^/]*\/)*(.*))$/$format/; /^\S* commit .*$/d"
-}
-
-untokenize()
-{
-    tr -d '\n' |
-    sed 's/>/\*\//g' |
-    sed 's/</\/\*/g' |
-    tr '\1\2\3' '\n<>'
 }
 
 parse_defs()
@@ -229,10 +216,6 @@ case $cmd in
         get_type
         ;;
 
-    get-blob)
-        get_blob
-        ;;
-
     get-file)
         get_file
         ;;
@@ -243,10 +226,6 @@ case $cmd in
 
     list-blobs)
         list_blobs
-        ;;
-
-    untokenize)
-        untokenize
         ;;
 
     parse-defs)

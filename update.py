@@ -26,10 +26,13 @@ from sys import argv
 from threading import Thread, Lock, Event, Condition
 
 import elixir.lib as lib
-from elixir.lib import script, scriptLines, tokenizeBlob
+from elixir.lib import script, scriptLines, tokenizeBlob, getBlobContents
 import elixir.data as data
 from elixir.data import PathList
 from find_compatible_dts import FindCompatibleDTS
+import pygit2
+
+git_repo = pygit2.Repository(lib.getRepoDir())
 
 verbose = False
 
@@ -316,7 +319,7 @@ class UpdateRefs(Thread):
             if family == 'K':
                 prefix = b'CONFIG_'
 
-            tokens = tokenizeBlob(hash, family)
+            tokens = tokenizeBlob(git_repo, hash, family)
             even = True
             line_num = 1
             idents = {}
@@ -455,7 +458,7 @@ class UpdateComps(Thread):
             family = lib.getFileFamily(filename)
             if family in [None, 'K', 'M']: continue
 
-            lines = compatibles_parser.run(scriptLines('get-blob', hash), family)
+            lines = compatibles_parser.run(getBlobContents(git_repo, hash).split(b'\n')[:-1], family)
             comps = {}
             for l in lines:
                 ident, line = l.split(' ')
@@ -522,7 +525,7 @@ class UpdateCompsDocs(Thread):
                 hash = db.hash.get(idx)
 
             family = 'B'
-            lines = compatibles_parser.run(scriptLines('get-blob', hash), family)
+            lines = compatibles_parser.run(getBlobContents(git_repo, hash).split(b'\n')[:-1], family)
             comps_docs = {}
             with comps_lock:
                 for l in lines:
