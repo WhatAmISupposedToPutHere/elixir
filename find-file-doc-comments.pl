@@ -41,15 +41,13 @@ sub main {
     };
 
     # Do `script.sh parse-defs` on the file
-    my @ctags = qx{ ctags -x --c-kinds=+p-m --language-force=C "$filename" |
-            grep -av "^operator " |
-            awk '{print \$1" "\$2" "\$3}' };
+    my @ctags = qx{ ctags -x --c-kinds=+p-m --language-force=C "$filename" };
     die "Could not get ctags: $!" if $!;
     say "No ctags results" if $VERBOSE && !@ctags;
     return 0 unless @ctags;
 
     # Make a list of [name, type, line] arrays
-    my @ctags_parsed = map { [split] } @ctags;
+    my @ctags_parsed = map { [splice @{[split(" ", $_)]},0,3]} grep {!/^operator/} @ctags;
 
     # Flip it around to index functions and types by line.  Don't index anything
     # by name, since there can be multiple names with different types/lines (#186).

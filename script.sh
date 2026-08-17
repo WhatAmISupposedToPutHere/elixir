@@ -109,16 +109,6 @@ list_blobs()
     sed -r "s/^\S* blob (\S*)\t(([^/]*\/)*(.*))$/$format/; /^\S* commit .*$/d"
 }
 
-parse_docs()
-{
-    tmpfile=`mktemp`
-
-    git cat-file blob "$opt1" > "$tmpfile"
-    "$script_dir/find-file-doc-comments.pl" "$tmpfile" || exit "$?"
-
-    rm -rf "$tmpfile"
-}
-
 dts_comp()
 {
     echo $dts_comp_support
@@ -170,10 +160,6 @@ case $cmd in
 
     list-blobs)
         list_blobs
-        ;;
-
-    parse-docs)
-        parse_docs
         ;;
 
     dts-comp)

@@ -123,6 +123,16 @@ def parseFileDefs(git_repo, hash, name, family):
         elif family == 'C':
             return parseFileDefsC(data, tmp)
 
+def parseFileDocs(git_repo, hash, name):
+    data = getBlobContents(git_repo, hash)
+    with NamedTemporaryFile(suffix=name) as tmp:
+        tmp.write(data)
+        tmp.flush()
+        proc = subprocess.run((os.path.join(CURRENT_DIR, 'find-file-doc-comments.pl'), tmp.name), stdout=subprocess.PIPE)
+        lines = proc.stdout.split(b'\n')
+        del lines[-1]
+        return lines
+
 def unescape(bstr):
     subs = (
         ('\1','\n'),

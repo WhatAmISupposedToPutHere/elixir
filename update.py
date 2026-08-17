@@ -395,7 +395,7 @@ class UpdateDocs(Thread):
             family = lib.getFileFamily(filename)
             if family in [None, 'M']: continue
 
-            lines = scriptLines('parse-docs', hash, filename)
+            lines = lib.parseFileDocs(git_repo, hash, filename)
             with docs_lock:
                 for l in lines:
                     ident, line = l.split(b' ')
