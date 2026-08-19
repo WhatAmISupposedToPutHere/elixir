@@ -78,7 +78,7 @@ def parseFileDefsD(tmp):
     ret = [None] * len(lines)
     for i in range(len(lines)):
         fields = lines[i].split()
-        ret[i] = (fields[0], fields[1], int(fields[2].decode()))
+        ret[i] = (fields[0], fields[1].decode(), int(fields[2].decode()))
     return ret
 
 def parseFileDefsK(tmp):
@@ -88,7 +88,7 @@ def parseFileDefsK(tmp):
     ret = [None] * len(lines)
     for i in range(len(lines)):
         fields = lines[i].split()
-        ret[i] = (b'CONFIG_' + fields[0], fields[1], int(fields[2].decode()))
+        ret[i] = (b'CONFIG_' + fields[0], fields[1].decode(), int(fields[2].decode()))
     return ret
 
 def parseFileDefsC(data, tmp):
@@ -100,15 +100,15 @@ def parseFileDefsC(data, tmp):
         if l.startswith(b'operator ') or l.startswith(b'CONFIG_'):
             continue
         fields = l.split()
-        ret.append((fields[0], fields[1], int(fields[2].decode())))
+        ret.append((fields[0], fields[1].decode(), int(fields[2].decode())))
     lines = data.split(b'\n')
     for (i, s) in enumerate(lines):
         e = regex_entry.findall(s)
         if e:
-            ret.append((e[0], b'function', i + 1))
+            ret.append((e[0], 'function', i + 1))
         e = regex_syscall.findall(s)
         if e:
-            ret.append((b'sys_' + e[0], b'function', i + 1))
+            ret.append((b'sys_' + e[0], 'function', i + 1))
     return ret
 
 def parseFileDefs(git_repo, hash, name, family):

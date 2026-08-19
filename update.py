@@ -250,8 +250,6 @@ class UpdateDefs(Thread):
 
             with defs_lock:
                 for (ident, type, line) in lines:
-                    type = type.decode()
-
                     defs_idxes[idx*idx_key_mod + line] = ident
 
                     if db.defs.exists(ident):
