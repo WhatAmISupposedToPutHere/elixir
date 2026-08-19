@@ -252,12 +252,12 @@ class UpdateDefs(Thread):
                 for (ident, type, line) in lines:
                     defs_idxes[idx*idx_key_mod + line] = ident
 
-                    if db.defs.exists(ident):
-                        obj = db.defs.get(ident)
-                    elif lib.isIdent(ident):
-                        obj = data.DefList()
-                    else:
-                        continue
+                    obj = db.defs.get(ident)
+                    if obj is None:
+                        if lib.isIdent(ident):
+                            obj = data.DefList()
+                        else:
+                            continue
 
                     obj.append(idx, type, line, family)
                     if verbose:
@@ -340,9 +340,8 @@ class UpdateRefs(Thread):
 
             with refs_lock:
                 for ident, lines in idents.items():
-                    if db.refs.exists(ident):
-                        obj = db.refs.get(ident)
-                    else:
+                    obj = db.refs.get(ident)
+                    if obj is None:
                         obj = data.RefList()
 
                     obj.append(idx, lines, family)
@@ -401,9 +400,8 @@ class UpdateDocs(Thread):
                     ident, line = l.split(b' ')
                     line = int(line.decode())
 
-                    if db.docs.exists(ident):
-                        obj = db.docs.get(ident)
-                    else:
+                    obj = db.docs.get(ident)
+                    if obj is None:
                         obj = data.RefList()
 
                     obj.append(idx, str(line), family)
@@ -468,9 +466,8 @@ class UpdateComps(Thread):
 
             with comps_lock:
                 for ident, lines in comps.items():
-                    if db.comps.exists(ident):
-                        obj = db.comps.get(ident)
-                    else:
+                    obj = db.comps.get(ident)
+                    if obj is None:
                         obj = data.RefList()
 
                     obj.append(idx, lines, family)
@@ -537,9 +534,8 @@ class UpdateCompsDocs(Thread):
 
             with comps_docs_lock:
                 for ident, lines in comps_docs.items():
-                    if db.comps_docs.exists(ident):
-                        obj = db.comps_docs.get(ident)
-                    else:
+                    obj = db.comps_docs.get(ident)
+                    if obj is None:
                         obj = data.RefList()
 
                     obj.append(idx, lines, family)
