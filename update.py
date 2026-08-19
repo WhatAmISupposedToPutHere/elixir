@@ -396,6 +396,8 @@ class UpdateDocs(Thread):
             if family in [None, 'M']: continue
 
             lines = lib.parseFileDocs(git_repo, hash, filename)
+            if not lines:
+                continue
             with docs_lock:
                 for l in lines:
                     ident, line = l.split(b' ')

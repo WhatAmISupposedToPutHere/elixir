@@ -125,6 +125,8 @@ def parseFileDefs(git_repo, hash, name, family):
 
 def parseFileDocs(git_repo, hash, name):
     data = getBlobContents(git_repo, hash)
+    if b'/**' not in data:
+        return []
     with NamedTemporaryFile(suffix=name) as tmp:
         tmp.write(data)
         tmp.flush()
