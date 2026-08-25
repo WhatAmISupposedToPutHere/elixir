@@ -263,8 +263,6 @@ class UpdateDefs(Thread):
                         print(f"def {type} {ident} in #{idx} @ {line}")
                     db.defs.put(ident, obj)
 
-        generate_defs_caches()
-
 
 class UpdateRefs(Thread):
     def __init__(self, start, inc):
@@ -598,12 +596,13 @@ if not num_tags:
         generate_defs_caches()
     exit(0)
 
+defs_threads_list = []
 threads_list.append(UpdateIds(tag_buf))
 threads_list.append(UpdateVersions(tag_buf))
 
 # Define defs threads
 for i in range(num_th_defs):
-    threads_list.append(UpdateDefs(i, num_th_defs))
+    defs_threads_list.append(UpdateDefs(i, num_th_defs))
 # Define refs threads
 for i in range(num_th_refs):
     threads_list.append(UpdateRefs(i, num_th_refs))
@@ -625,10 +624,17 @@ threads_list[0].start()
 with tag_ready:
     tag_ready.wait()
 
+for t in defs_threads_list:
+    t.start()
 # Start remaining threads
 for i in range(1, len(threads_list)):
     threads_list[i].start()
 
 # Make sure all threads finished
+for t in defs_threads_list:
+    t.join()
+
+generate_defs_caches()
+
 for i in range(len(threads_list)):
     threads_list[i].join()
