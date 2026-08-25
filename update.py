@@ -252,12 +252,11 @@ class UpdateDefs(Thread):
                 for (ident, type, line) in lines:
                     defs_idxes[idx*idx_key_mod + line] = ident
 
+                    if not lib.isIdent(ident):
+                        continue
                     obj = db.defs.get(ident)
                     if obj is None:
-                        if lib.isIdent(ident):
-                            obj = data.DefList()
-                        else:
-                            continue
+                        obj = data.DefList()
 
                     obj.append(idx, type, line, family)
                     if verbose:
